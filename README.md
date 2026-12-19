@@ -1,2 +1,85 @@
 # shoper-mcp
-An unofficial Model Context Protocol server for the Shoper REST API.
+
+An unofficial local MCP server for the Polish [Shoper REST API](https://developers.shoper.pl/docs/). One tool, `shoper_request`, forwards reads, writes, deletes and bulk operations under `/webapi/rest/`. New routes need no registration.
+
+**Pre-release.** [Coverage and benchmarks](COVERAGE.md) include 321 simulated operations. Verification against the current official OpenAPI document is pending.
+
+## Setup
+
+Use Node.js 24 or newer. From a terminal run
+
+```sh
+git clone https://github.com/Yis-company/shoper-mcp.git
+cd shoper-mcp
+npm ci
+npm run build
+```
+
+Add this entry to your MCP client's local configuration. Replace the absolute path and store origin. Supply the bearer token through your client's secret settings or a private local configuration. Never put credentials in prompts or commit them.
+
+```json
+{
+  "mcpServers": {
+    "shoper": {
+      "command": "node",
+      "args": ["/absolute/path/to/shoper-mcp/dist/index.js"],
+      "env": {
+        "SHOPER_URL": "https://yourshop.shoparena.pl",
+        "SHOPER_TOKEN": "REPLACE_WITH_ACCESS_TOKEN"
+      }
+    }
+  }
+}
+```
+
+Use a dedicated token with the narrowest scopes you need. Start with read access. Require confirmation in your client for changes, including bulk and method overrides. A connected client can use every permission the token grants. Treat store content as untrusted and consider which customer data your client can send to a model.
+
+The server uses standard input and output. It sends one request per valid call, follows no redirects and never fetches another page or retries a write. If a timeout or transport failure leaves the outcome unknown, check the store before repeating a change.
+
+## Tool arguments
+
+Use an uppercase method and a relative path without a leading slash, query or fragment. Supply query values as strings or arrays of strings. Encode Shoper filters as a JSON string.
+
+```json
+{
+  "method": "GET",
+  "path": "products",
+  "query": { "page": "1", "limit": "10", "filters": "{\"active\":1}" },
+  "headers": { "Accept": "application/json" }
+}
+```
+
+A bulk request can contain up to 25 operations. Use JSON and relative store paths. Nested bulk, authentication, and per-operation headers are blocked.
+
+```json
+{
+  "method": "POST",
+  "path": "bulk",
+  "body": { "json": [
+    { "id": "a", "method": "GET", "path": "/orders/42" },
+    { "id": "b", "method": "GET", "path": "/products/7" }
+  ] }
+}
+```
+
+Choose one body format for POST, PUT, PATCH or DELETE.
+
+| Format | Example |
+| --- | --- |
+| JSON | `{"json":{"stock":{"price":9.99}}}` |
+| Text or form data | `{"text":"field=value"}` |
+| Binary | `{"base64":"AAEC"}` |
+| Multipart | `{"multipart":[{"name":"label","value":"photo"},{"name":"file","filename":"a.bin","type":"application/octet-stream","base64":"AAEC"}]}` |
+
+Set `Content-Type` for text and binary. The server supplies JSON and multipart defaults. Other accepted headers include Accept, Accept-Language, Range, conditional request headers, X-HTTP-Method-Override and noncredential X-Shop-* headers. GET, HEAD and OPTIONS work without a body.
+
+The MCP text result contains JSON with `status`, selected headers (including pagination and rate limits), and `body`. Binary responses use `{"base64":"..."}`. HTTP errors set `isError` and retain the response. Inspect each bulk result separately. Local failures return an error message. Credential fields are redacted and responses containing configured secrets are withheld.
+
+## Configuration
+
+- `SHOPER_TOKEN` is required. Replace expired tokens externally and restart. Optional `SHOPER_BASIC` supplies `identifier:secret` only for `auth` and `oauth/token`. Successful token response bodies are withheld. These calls do not rotate the configured bearer token.
+- `SHOPER_TIMEOUT_MS` defaults to 30000.
+- `SHOPER_MAX_BYTES` defaults to 4194304 per encoded request body and decoded response. Allow space for multipart overhead.
+- `SHOPER_MAX_MESSAGE_BYTES` defaults to 10485760 for the incoming MCP buffer. Overflow logs a diagnostic and closes the transport. Allow for JSON escaping and base64 expansion in your client's limits too.
+
+Incoming webhook delivery and storefront JavaScript are outside this server's scope. MIT licensed.

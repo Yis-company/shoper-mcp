@@ -1,0 +1,26 @@
+{
+  "name": "shoper-mcp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "test": "npm run build && node --test test/*.test.js",
+    "coverage": "npm run build && node test/coverage.js",
+    "bench": "npm run build && node test/bench.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "typescript": "^7.1.2",
+    "yaml": "^2.9.1"
+  }
+}

@@ -1,0 +1,4 @@
+.codex/
+.env*
+node_modules/
+dist/
