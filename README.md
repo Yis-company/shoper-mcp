@@ -1,6 +1,8 @@
-# shoper-mcp
+# Shoper SDK and MCP
 
-An unofficial local MCP server for the Polish [Shoper REST API](https://developers.shoper.pl/docs/). One tool, `shoper_request`, forwards reads, writes, deletes and bulk operations under `/webapi/rest/`. New routes need no registration.
+This npm workspace contains two packages for the Polish [Shoper REST API](https://developers.shoper.pl/docs/). Turborepo builds the shared [TypeScript client](packages/sdk) before the [MCP server](packages/mcp). Both support new routes through the same HTTP client.
+
+One tool, `shoper_request`, forwards reads, writes, deletes and bulk operations under `/webapi/rest/`.
 
 **Beta.** All 320 operations in the supplied Shoper REST API 1.0.0 OpenAPI document passed forwarding tests against a simulated store. **Live bulk verification is blocked.** Shoper returned an error message with HTTP 200. See [coverage and benchmarks](COVERAGE.md).
 
@@ -17,7 +19,7 @@ npm ci
 npm run build
 ```
 
-To use a downloaded archive or one created with `npm pack`, install it in a separate directory with `npm install /absolute/path/to/shoper-mcp-0.1.0-beta.1.tgz`. Use the absolute path to `node_modules/.bin/shoper-mcp` as the command and omit `args`.
+To use the standalone GitHub beta archive, install it in a separate directory with `npm install /absolute/path/to/shoper-mcp-0.1.0-beta.1.tgz`. Use the absolute path to `node_modules/.bin/shoper-mcp` as the command and omit `args`.
 
 For the source checkout, add this entry to your MCP client's local configuration. Replace the absolute path and store origin. Supply the bearer token through your client's secret settings or a private local configuration. Never put credentials in prompts or commit them.
 
@@ -39,6 +41,27 @@ For the source checkout, add this entry to your MCP client's local configuration
 Use a dedicated token with the narrowest scopes you need. Start with read access. Require confirmation in your client for changes, including bulk and method overrides. A connected client can use every permission the token grants. Treat store content as untrusted and consider which customer data your client can send to a model.
 
 The server uses standard input and output. It sends one request per valid call, follows no redirects and never fetches another page or retries a write. If a timeout or transport failure leaves the outcome unknown, check the store before repeating a change.
+
+## Typed SDK
+
+After building, use `createShoper({ store, token })` from `shoper-sdk`. Its `request()` method accepts the same arguments described below and returns an object with status, headers, body and isError. Keep customer data and credentials private. The generic client works without the specification.
+
+For named, typed operations, run `npm run generate -- /path/to/shoper.json` with a trusted Shoper OpenAPI export. The generator writes `.local/routes.ts` and `.local/schema.d.ts`, then type-checks and compiles the routes to `.local/routes.js`. The schema describes types at compile time. No generated code is loaded by the MCP server.
+
+```ts
+import { createShoper } from "shoper-sdk";
+import { bind } from "shoper-sdk/operations";
+import { routes } from "./.local/routes.js";
+
+const http = createShoper({ store: process.env.SHOPER_URL!, token: process.env.SHOPER_TOKEN! });
+const api = bind({ http, routes });
+const result = await api.getProduct.query({ input: { path: { id: "42" } } });
+if (result.status === 200) console.log(result.body.product_id);
+```
+
+The optional operations entry uses light-sdk-builder. Reads use `.query()` and writes use `.mutate()`. Bind the same routes to a separate client for each store. Use `http.request()` for raw queries, uploads, bulk or undocumented paths.
+
+The workspace packages are unpublished. After building, run `npm pack --workspaces` and install the SDK archive in your application. For the new MCP server install both local archives together so npm can resolve its SDK dependency. Keep the export and generated files private until redistribution rights are confirmed.
 
 ## Tool arguments
 

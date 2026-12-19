@@ -1,0 +1,27 @@
+{
+  "name": "shoper-sdk",
+  "version": "0.1.0-beta.2",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=24"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Yis-company/shoper-mcp.git"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc"
+  },
+  "exports": {
+    ".": "./dist/index.js",
+    "./operations": "./dist/operations.js"
+  },
+  "dependencies": {
+    "light-sdk-builder": "0.1.0-beta.6",
+    "zod": "^4.6.7"
+  }
+}

@@ -79,6 +79,11 @@ test("Shoper through MCP", async t => {
       s.reply = { status: 401, headers: { "content-type": type }, body: "private-token" };
       assert.match((await s.call(get)).content[0].text, /withheld/);
     }
+    s.reply.body = '{"echo":"private\\u002dtoken"}';
+    assert.match((await s.call(get)).content[0].text, /withheld/);
+    s.reply.body = '{}';
+    s.reply.headers.etag = "private-token";
+    assert.match((await s.call(get)).content[0].text, /withheld/);
     assert.doesNotMatch(s.logs, /private-token|private-password|issued|refresh-secret/);
   });
 
