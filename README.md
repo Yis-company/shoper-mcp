@@ -2,11 +2,13 @@
 
 An unofficial local MCP server for the Polish [Shoper REST API](https://developers.shoper.pl/docs/). One tool, `shoper_request`, forwards reads, writes, deletes and bulk operations under `/webapi/rest/`. New routes need no registration.
 
-**Pre-release.** All 320 operations in the supplied Shoper REST API 1.0.0 OpenAPI document passed forwarding tests against a simulated store. **Live bulk verification is blocked.** Shoper returned an error message with HTTP 200. See [coverage and benchmarks](COVERAGE.md).
+**Beta.** All 320 operations in the supplied Shoper REST API 1.0.0 OpenAPI document passed forwarding tests against a simulated store. **Live bulk verification is blocked.** Shoper returned an error message with HTTP 200. See [coverage and benchmarks](COVERAGE.md).
 
 ## Setup
 
-Use Node.js 24 or newer. From a terminal run
+Use Node.js 24 or newer. Download the [beta archive](https://github.com/Yis-company/shoper-mcp/releases/download/v0.1.0-beta.1/shoper-mcp-0.1.0-beta.1.tgz) and follow the archive installation instructions below, or build from source.
+
+To build from source, run
 
 ```sh
 git clone https://github.com/Yis-company/shoper-mcp.git
@@ -15,7 +17,7 @@ npm ci
 npm run build
 ```
 
-To test the packaged command before publication, run `npm pack` and install the resulting archive in a separate directory with `npm install /absolute/path/to/shoper-mcp-0.1.0.tgz`. Use the absolute path to `node_modules/.bin/shoper-mcp` as the command and omit `args`.
+To use a downloaded archive or one created with `npm pack`, install it in a separate directory with `npm install /absolute/path/to/shoper-mcp-0.1.0-beta.1.tgz`. Use the absolute path to `node_modules/.bin/shoper-mcp` as the command and omit `args`.
 
 For the source checkout, add this entry to your MCP client's local configuration. Replace the absolute path and store origin. Supply the bearer token through your client's secret settings or a private local configuration. Never put credentials in prompts or commit them.
 
