@@ -1,0 +1,27 @@
+{
+  "name": "shoper-mcp",
+  "version": "0.1.0-beta.2",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=24"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "shoper-sdk": "0.1.0-beta.2"
+  },
+  "bin": {
+    "shoper-mcp": "dist/index.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Yis-company/shoper-mcp.git"
+  },
+  "description": "Local MCP server for the Shoper REST API",
+  "scripts": {
+    "build": "tsc"
+  }
+}

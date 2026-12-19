@@ -3,10 +3,9 @@
     "target": "ES2024",
     "module": "NodeNext",
     "strict": true,
-    "types": ["node"],
-    "skipLibCheck": true,
-    "outDir": "dist",
-    "rootDir": "src"
-  },
-  "include": ["src"]
+    "types": [
+      "node"
+    ],
+    "skipLibCheck": true
+  }
 }

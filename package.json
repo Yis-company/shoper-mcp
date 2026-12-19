@@ -1,39 +1,29 @@
 {
-  "name": "shoper-mcp",
-  "version": "0.1.0-beta.1",
+  "name": "shoper-workspace",
+  "private": true,
   "type": "module",
-  "license": "MIT",
+  "packageManager": "npm@11.20.0",
+  "workspaces": [
+    "packages/*"
+  ],
   "engines": {
     "node": ">=24"
   },
   "scripts": {
-    "build": "tsc",
+    "build": "turbo run build",
     "start": "node dist/index.js",
     "test": "npm run build && node --test test/*.test.js",
     "coverage": "npm run build && node test/coverage.js",
     "bench": "npm run build && node test/bench.js",
-    "prepack": "npm run build",
-    "test:package": "node test/package.js"
-  },
-  "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.32.3",
-    "zod": "^4.6.7"
+    "test:package": "npm run build && node test/package.js",
+    "generate": "npm run build && node scripts/generate.js",
+    "postbuild": "node -e \"require('node:fs').cpSync('packages/mcp/dist/index.js','dist/index.js')\""
   },
   "devDependencies": {
     "@types/node": "^24.19.5",
-    "typescript": "^7.1.2",
+    "openapi-typescript": "^7.10.1",
+    "turbo": "2.11.17",
+    "typescript": "~5.9.3",
     "yaml": "^2.9.1"
-  },
-  "bin": {
-    "shoper-mcp": "dist/index.js"
-  },
-  "files": [
-    "dist",
-    "COVERAGE.md"
-  ],
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/Yis-company/shoper-mcp.git"
-  },
-  "description": "Local MCP server for the Shoper REST API"
+  }
 }
