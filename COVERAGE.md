@@ -1,10 +1,12 @@
 # Verification report · 2026-12-19
 
-**Release blocked pending official OpenAPI verification.** The [Shoper documentation](https://developers.shoper.pl/docs/) returned a login page or HTTP 403. The current operation count and any missing routes remain unknown.
+**320 of 320 operations passed, zero uncovered.** The supplied Shoper REST API 1.0.0 document (OpenAPI 3.1.0) lists 145 paths with 142 GET, 62 POST, 59 PUT and 57 DELETE operations. Each call reached the simulated store exactly once. The check covers this snapshot. We could not independently confirm whether Shoper has published a newer version.
+
+The document includes two operations missing from the SDK sample, `GET order-returns/preview` and `POST order-returns`. The SDK check separately covers `POST auth`, `POST oauth/token` and `POST bulk`, which are absent from the document's paths. The two checks therefore cover 323 distinct method and path pairs.
 
 ## Reproduce
 
-Run from the checkout after `npm ci`. Tests use OpenSSL to create a temporary certificate, an MCP client over stdio and a simulated HTTPS store on loopback. No store credentials are needed.
+Run from the checkout after `npm ci`. Supply your own JSON or YAML export from [Shoper](https://developers.shoper.pl/docs/). Tests use OpenSSL to create a temporary certificate, an MCP client over stdio and a simulated HTTPS store on loopback. No store credentials are needed.
 
 ```sh
 npm test
@@ -14,7 +16,7 @@ npm run bench
 
 The coverage command accepts JSON or YAML with bundled path items. It substitutes 42 for path parameters, sends sample requests and compares the method, URL, credentials, body, response status, headers and body. It checks forwarding, not the validity of sample business data. Require zero uncovered operations in the current official document before release. A four-operation YAML fixture passed. An unsupported TRACE operation in JSON produced exit code 1.
 
-## Evidence available today
+## Additional checks
 
 All eight test entries passed, including repeated parameters, JSON filters, bulk results, multipart and binary transfers, HTTP 429, authentication, redaction, redirects, destination restrictions, byte limits and timeout behavior.
 

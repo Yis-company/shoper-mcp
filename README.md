@@ -2,7 +2,7 @@
 
 An unofficial local MCP server for the Polish [Shoper REST API](https://developers.shoper.pl/docs/). One tool, `shoper_request`, forwards reads, writes, deletes and bulk operations under `/webapi/rest/`. New routes need no registration.
 
-**Pre-release.** [Coverage and benchmarks](COVERAGE.md) include 321 simulated operations. Verification against the current official OpenAPI document is pending.
+**Pre-release.** All 320 operations in the supplied Shoper REST API 1.0.0 OpenAPI document passed forwarding tests against a simulated store. See [coverage and benchmarks](COVERAGE.md).
 
 ## Setup
 
