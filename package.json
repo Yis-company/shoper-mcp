@@ -1,7 +1,6 @@
 {
   "name": "shoper-mcp",
   "version": "0.1.0",
-  "private": true,
   "type": "module",
   "license": "MIT",
   "engines": {
@@ -12,7 +11,9 @@
     "start": "node dist/index.js",
     "test": "npm run build && node --test test/*.test.js",
     "coverage": "npm run build && node test/coverage.js",
-    "bench": "npm run build && node test/bench.js"
+    "bench": "npm run build && node test/bench.js",
+    "prepack": "npm run build",
+    "test:package": "node test/package.js"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.3",
@@ -22,5 +23,17 @@
     "@types/node": "^24.19.5",
     "typescript": "^7.1.2",
     "yaml": "^2.9.1"
-  }
+  },
+  "bin": {
+    "shoper-mcp": "dist/index.js"
+  },
+  "files": [
+    "dist",
+    "COVERAGE.md"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Yis-company/shoper-mcp.git"
+  },
+  "description": "Local MCP server for the Shoper REST API"
 }

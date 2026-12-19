@@ -95,3 +95,44 @@ test("Shoper through MCP", async t => {
     assert.equal(s.calls.length, before + 2);
   });
 });
+
+test("access failures, malformed responses and bulk errors", async t => {
+  const s = await store();
+  t.after(() => s.close());
+  const get = { method: "GET", path: "products" };
+  for (const [status, error] of [[401, "expired"], [403, "denied"]]) {
+    const before = s.calls.length;
+    s.reply = { status, headers: { "content-type": "application/json" }, body: JSON.stringify({ error }) };
+    const reply = await s.call(get);
+    assert.ok(reply.isError);
+    assert.equal(result(reply).status, status);
+    assert.deepEqual(result(reply).body, { error });
+    assert.equal(s.calls.length, before + 1);
+  }
+  s.reply = { status: 200, headers: { "content-type": "application/json" }, body: '{"access_token":"sensitive"' };
+  const broken = await s.call(get);
+  assert.ok(broken.isError);
+  assert.doesNotMatch(JSON.stringify(broken), /sensitive/);
+
+  const op = { id: "1", method: "GET", path: "/products/42" };
+  const bulk = json => s.call({ method: "POST", path: "bulk", body: { json } });
+  const before = s.calls.length;
+  for (const batch of [[], Array(26).fill(op), [{ ...op, params: { access_token: "override" } }],
+    [{ ...op, headers: { Authorization: "override" } }], [{ ...op, path: "/%61uth" }]]) {
+    assert.ok((await bulk(batch)).isError);
+  }
+  assert.equal(s.calls.length, before);
+  s.reply = { status: 200, headers: { "content-type": "text/html" }, body: "Core BugTracker Error" };
+  const reply = await bulk([op]);
+  assert.ok(reply.isError);
+  assert.equal(result(reply).body, s.reply.body);
+  assert.equal(result(reply).status, 200);
+});
+
+test("oversized MCP input closes the transport before forwarding", async t => {
+  const s = await store({ SHOPER_MAX_MESSAGE_BYTES: "4096" });
+  t.after(() => s.close());
+  await assert.rejects(s.call({ method: "POST", path: "products", body: { text: "a".repeat(5000) } }), /closed/i);
+  assert.equal(s.calls.length, 0);
+  assert.match(s.logs, /oversized/);
+});

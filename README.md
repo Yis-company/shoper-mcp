@@ -2,7 +2,7 @@
 
 An unofficial local MCP server for the Polish [Shoper REST API](https://developers.shoper.pl/docs/). One tool, `shoper_request`, forwards reads, writes, deletes and bulk operations under `/webapi/rest/`. New routes need no registration.
 
-**Pre-release.** All 320 operations in the supplied Shoper REST API 1.0.0 OpenAPI document passed forwarding tests against a simulated store. See [coverage and benchmarks](COVERAGE.md).
+**Pre-release.** All 320 operations in the supplied Shoper REST API 1.0.0 OpenAPI document passed forwarding tests against a simulated store. **Live bulk verification is blocked.** Shoper returned an error message with HTTP 200. See [coverage and benchmarks](COVERAGE.md).
 
 ## Setup
 
@@ -15,7 +15,9 @@ npm ci
 npm run build
 ```
 
-Add this entry to your MCP client's local configuration. Replace the absolute path and store origin. Supply the bearer token through your client's secret settings or a private local configuration. Never put credentials in prompts or commit them.
+To test the packaged command before publication, run `npm pack` and install the resulting archive in a separate directory with `npm install /absolute/path/to/shoper-mcp-0.1.0.tgz`. Use the absolute path to `node_modules/.bin/shoper-mcp` as the command and omit `args`.
+
+For the source checkout, add this entry to your MCP client's local configuration. Replace the absolute path and store origin. Supply the bearer token through your client's secret settings or a private local configuration. Never put credentials in prompts or commit them.
 
 ```json
 {
@@ -73,7 +75,7 @@ Choose one body format for POST, PUT, PATCH or DELETE.
 
 Set `Content-Type` for text and binary. The server supplies JSON and multipart defaults. Other accepted headers include Accept, Accept-Language, Range, conditional request headers, X-HTTP-Method-Override and noncredential X-Shop-* headers. GET, HEAD and OPTIONS work without a body.
 
-The MCP text result contains JSON with `status`, selected headers (including pagination and rate limits), and `body`. Binary responses use `{"base64":"..."}`. HTTP errors set `isError` and retain the response. Inspect each bulk result separately. Local failures return an error message. Credential fields are redacted and responses containing configured secrets are withheld.
+The MCP text result contains JSON with `status`, selected headers (including pagination and rate limits), and `body`. Binary responses use `{"base64":"..."}`. HTTP errors set `isError` and retain the response. Inspect each bulk result separately. A plain-text bulk error sets `isError` even with HTTP 200. Malformed JSON responses are withheld because their credential fields cannot be safely redacted. Local failures return an error message. Credential fields are redacted and responses containing configured secrets are withheld.
 
 ## Configuration
 

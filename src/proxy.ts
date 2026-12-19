@@ -80,7 +80,9 @@ async function read(response: Response, auth: boolean) {
   const type = response.headers.get("content-type") ?? "";
   if (auth && response.ok) return "[redacted]";
   if (/json/i.test(type)) {
-    try { return JSON.parse(bytes.toString()); } catch { /* Preserve malformed JSON as text. */ }
+    try { return JSON.parse(bytes.toString()); } catch {
+      throw new Rejected("Malformed JSON response. Outcome unknown.");
+    }
   }
   if (auth) return "[redacted]";
   if (/^(text\/)|json|xml/i.test(type)) return bytes.toString();
@@ -93,10 +95,12 @@ export async function proxy(args: z.infer<typeof input>) {
   const signal = AbortSignal.timeout(timeout);
   try {
     const path = route(args.path);
-    if (/^bulk\/?$/i.test(path) && args.body) {
+    const bulk = /^bulk\/?$/i.test(path);
+    if (bulk && args.body) {
       const ops = "json" in args.body && args.body.json;
-      if (!Array.isArray(ops) || ops.length > 25) throw new Rejected("Expected up to 25 JSON operations");
+      if (!Array.isArray(ops) || !ops.length || ops.length > 25) throw new Rejected("Expected up to 25 JSON operations");
       for (const op of ops) {
+        if (typeof op?.path !== "string") throw new Rejected("Missing bulk path");
         const nested = route(op.path.replace(/^\//, ""));
         if (/^(auth|oauth\/token|bulk)\/?$/i.test(nested) || op.headers || Object.keys(op.params ?? {}).some(key => credential.test(key))) {
           throw new Rejected("Unsupported nested operation");
@@ -134,7 +138,8 @@ export async function proxy(args: z.infer<typeof input>) {
     const text = JSON.stringify(result, (key, value) =>
       credential.test(key) ? "[redacted]" : value);
     if (secrets.some(s => text.includes(s))) throw new Rejected("Credential withheld");
-    return { isError: response.status >= 400, content: [{ type: "text" as const, text }] };
+    const invalidBatch = bulk && (!result.body || typeof result.body !== "object");
+    return { isError: response.status >= 400 || invalidBatch, content: [{ type: "text" as const, text }] };
   } catch (error) {
     const text = signal.aborted ? "Timed out. Outcome unknown." :
       error instanceof Rejected ? error.message : "Request failed. Outcome unknown.";

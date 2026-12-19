@@ -6,7 +6,7 @@ import { createServer } from "node:https";
 import { tmpdir } from "node:os";
 import { once } from "node:events";
 
-export async function store(env = {}) {
+export async function store(env = {}, executable) {
   const dir = mkdtempSync(tmpdir() + "/shoper-");
   const cert = dir + "/cert.pem", key = dir + "/key.pem";
   execFileSync("openssl", ["req", "-x509", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:prime256v1",
@@ -28,13 +28,13 @@ export async function store(env = {}) {
   const url = "https://127.0.0.1:" + server.address().port;
   const client = new Client({ name: "test", version: "1" });
   const transport = new StdioClientTransport({
-    command: process.execPath, args: ["dist/index.js"], stderr: "pipe",
+    command: executable ?? process.execPath, args: executable ? [] : ["dist/index.js"], stderr: "pipe",
     env: { NODE_EXTRA_CA_CERTS: cert, SHOPER_URL: url, SHOPER_TOKEN: "private-token",
       SHOPER_BASIC: "admin:private-password", ...env },
   });
   const fixture = {
     client, calls, ca, url, logs: "", reply: { status: 200, headers: { "content-type": "application/json" }, body: '{"ok":true}' },
-    call: args => client.callTool({ name: "shoper_request", arguments: args }),
+    call: args => client.callTool({ name: "shoper_request", arguments: args }, undefined, { timeout: 10000 }),
     get pid() { return transport.pid; },
     async close() {
       await client.close();

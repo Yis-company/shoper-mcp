@@ -1,3 +1,4 @@
+#!/usr/bin/env node
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { input, proxy, limit } from "./proxy.js";
@@ -8,6 +9,7 @@ server.registerTool("shoper_request", {
   inputSchema: input,
 }, proxy);
 
+server.server.onclose = () => process.stdin.destroy();
 server.server.onerror = () => console.error("Invalid or oversized MCP message");
 await server.connect(new StdioServerTransport(process.stdin, process.stdout, {
   maxBufferSize: limit("SHOPER_MAX_MESSAGE_BYTES", 10 * 1024 * 1024),
