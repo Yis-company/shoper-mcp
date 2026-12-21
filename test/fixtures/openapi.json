@@ -1,0 +1,33 @@
+{
+  "openapi": "3.1.0",
+  "info": { "title": "Synthetic items", "version": "1.0.0" },
+  "paths": {
+    "/items/{id}": {
+      "parameters": [
+        { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+      ],
+      "get": {
+        "operationId": "getItem",
+        "responses": { "200": { "description": "Item found" } }
+      },
+      "put": {
+        "operationId": "replaceItem",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "Item.yml" } }
+          }
+        },
+        "responses": { "200": { "description": "Item replaced" } }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Item": {
+        "type": "object",
+        "properties": { "sample": { "type": "integer" } }
+      }
+    }
+  }
+}

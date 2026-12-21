@@ -6,6 +6,8 @@ The document includes two operations missing from the SDK sample, `GET order-ret
 
 ## Earlier live checks
 
+When a filter appears ineffective, compare the sent value and JSON type with the operation schema. Report forwarding and filtering separately. Mark live filtering unverified until a documented input distinguishes matching from nonmatching records.
+
 These checks predate the workspace conversion. All migration tests used simulated stores.
 
 Product lists, product details, categories and pagination matched direct requests. Product ID filtering worked. The earlier numeric bestseller filter was ignored. The supplied specification requires JSON boolean true. The typed SDK sends that form, verified in simulation only. An unassigned temporary order tag was created, read, renamed, read again and deleted. The final GET returned 404.
