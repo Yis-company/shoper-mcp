@@ -16,4 +16,5 @@ jobs:
           node-version: ${{ matrix.node }}
       - run: npm ci
       - run: npm test
+      - run: PATH="node_modules/.bin:$PATH" node test/coverage.js test/fixtures/openapi.json
       - run: npm run test:package
