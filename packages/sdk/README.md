@@ -1,6 +1,6 @@
 # shoper-sdk
 
-A Node.js 24+ client for the Shoper REST API. Each client owns its credentials. The SDK makes one request per call without following redirects, retrying writes or fetching additional pages.
+A Node.js 26+ client for the Shoper REST API. Each client owns its credentials. The SDK makes one request per call without following redirects, retrying writes or fetching additional pages.
 
 ```ts
 import { createShoper } from "shoper-sdk";

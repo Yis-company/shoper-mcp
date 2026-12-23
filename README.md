@@ -8,7 +8,7 @@ One tool, `shoper_request`, forwards reads, writes, deletes and bulk operations 
 
 ## Setup
 
-Use Node.js 24 or newer. Download the [beta archive](https://github.com/Yis-company/shoper-mcp/releases/download/v0.1.0-beta.1/shoper-mcp-0.1.0-beta.1.tgz) and follow the archive installation instructions below, or build from source.
+Use Node.js 26 or newer. Download the [beta archive](https://github.com/Yis-company/shoper-mcp/releases/download/v0.1.0-beta.1/shoper-mcp-0.1.0-beta.1.tgz) and follow the archive installation instructions below, or build from source.
 
 To build from source, run
 

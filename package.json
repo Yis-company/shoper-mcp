@@ -2,12 +2,12 @@
   "name": "shoper-workspace",
   "private": true,
   "type": "module",
-  "packageManager": "npm@11.20.0",
+  "packageManager": "npm@12.2.3",
   "workspaces": [
     "packages/*"
   ],
   "engines": {
-    "node": ">=24"
+    "node": ">=26"
   },
   "scripts": {
     "build": "turbo run build",
@@ -20,8 +20,8 @@
     "postbuild": "node -e \"require('node:fs').cpSync('packages/mcp/dist/index.js','dist/index.js')\""
   },
   "devDependencies": {
-    "@types/node": "^24.19.5",
-    "openapi-typescript": "^7.10.1",
+    "@types/node": "^26.6.12",
+    "openapi-typescript": "^7.13.0",
     "turbo": "2.11.17",
     "typescript": "~5.9.3",
     "yaml": "^2.9.1"
