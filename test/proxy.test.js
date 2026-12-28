@@ -4,7 +4,7 @@ import { store } from "./store.js";
 
 const result = reply => JSON.parse(reply.content[0].text);
 test("Shoper through MCP", async t => {
-  const s = await store({ SHOPER_TIMEOUT_MS: "500", SHOPER_MAX_BYTES: "1024" });
+  const s = await store({ SHOPER_MAX_BYTES: "1024" });
   t.after(() => s.close());
   const get = { path: "orders/42", method: "GET" };
   assert.deepEqual((await s.client.listTools()).tools.map(t => t.name), ["shoper_request"]);
@@ -87,7 +87,7 @@ test("Shoper through MCP", async t => {
     assert.doesNotMatch(s.logs, /private-token|private-password|issued|refresh-secret/);
   });
 
-  await t.test("size bounds and ambiguous timeout", async () => {
+  await t.test("size bounds", async () => {
     const before = s.calls.length;
     const write = { ...get, method: "POST" };
     const text = "a".repeat(1025);
@@ -95,10 +95,17 @@ test("Shoper through MCP", async t => {
     assert.equal(s.calls.length, before);
     s.reply = { status: 200, body: text };
     assert.match((await s.call(get)).content[0].text, /Response too large/);
-    s.reply = { status: 200, delay: 800 };
-    assert.match((await s.call(write)).content[0].text, /Timed out. Outcome unknown/);
-    assert.equal(s.calls.length, before + 2);
+    assert.equal(s.calls.length, before + 1);
   });
+});
+
+test("a timed-out write is reported as unknown and sent once", async t => {
+  const s = await store({ SHOPER_TIMEOUT_MS: "2000" });
+  t.after(() => s.close());
+  s.reply = { status: 200, delay: 2500 };
+  const reply = await s.call({ method: "POST", path: "orders/42" });
+  assert.match(reply.content[0].text, /Timed out\. Outcome unknown/);
+  assert.equal(s.calls.length, 1);
 });
 
 test("access failures, malformed responses and bulk errors", async t => {

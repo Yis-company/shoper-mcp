@@ -6,7 +6,7 @@ import { store } from "./store.js";
 
 const dir = mkdtempSync(tmpdir() + "/shoper-package-");
 function pack(name, files) {
-  const [pkg] = JSON.parse(execFileSync("npm", ["pack", "-w", name, "--json", "--pack-destination", dir]));
+  const [pkg] = Object.values(JSON.parse(execFileSync("npm", ["pack", "-w", name, "--json", "--pack-destination", dir])));
   assert.deepEqual(pkg.files.map(file => file.path).sort(),
     ["LICENSE", "README.md", "package.json", ...files.map(f => "dist/" + f)].sort());
   return dir + "/" + pkg.filename;
