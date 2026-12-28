@@ -14,6 +14,12 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node }}
+      - name: Use the npm version declared in package.json
+        run: |
+          declared=$(jq -r .packageManager package.json)
+          npm install --global "$declared"
+          echo "declared $declared, running npm@$(npm --version)"
+          test "npm@$(npm --version)" = "$declared"
       - run: npm ci
       - run: npm test
       - run: PATH="node_modules/.bin:$PATH" node test/coverage.js test/fixtures/openapi.json
